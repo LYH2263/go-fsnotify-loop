@@ -1,10 +1,18 @@
 
 package watch
 
-import "strings"
+import (
+	"path/filepath"
+	"strings"
+)
 
-// ShouldNotify reports whether an fs event path should wake handlers.
 func ShouldNotify(watchDir, eventPath, logPath string) bool {
-	// BUG: does not ignore writes to logPath inside watchDir
-	return strings.HasPrefix(eventPath, watchDir)
+	eventPath = filepath.Clean(eventPath)
+	logPath = filepath.Clean(logPath)
+	watchDir = filepath.Clean(watchDir)
+	if eventPath == logPath {
+		return false
+	}
+	sep := string(filepath.Separator)
+	return eventPath == watchDir || strings.HasPrefix(eventPath, watchDir+sep)
 }
